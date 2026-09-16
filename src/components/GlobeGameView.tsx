@@ -17,6 +17,7 @@ import {
   ZoomOut,
   Compass,
   Trophy,
+  RotateCcw,
 } from 'lucide-react';
 import { Country, ChoiceOption, LifelineState, GameEdition } from '../types/game';
 import {
@@ -53,6 +54,7 @@ interface GlobeGameViewProps {
   };
   isExploreMode?: boolean;
   onExitExplore?: () => void;
+  onNewGame?: () => void;
   allCountries?: Country[];
 }
 
@@ -78,6 +80,7 @@ export const GlobeGameView: React.FC<GlobeGameViewProps> = ({
   onFinalThreeSubmit,
   isExploreMode = false,
   onExitExplore,
+  onNewGame,
   allCountries = [],
 }) => {
   const globeContainerRef = useRef<HTMLDivElement | null>(null);
@@ -687,6 +690,23 @@ export const GlobeGameView: React.FC<GlobeGameViewProps> = ({
                 >
                   <Trophy size={14} style={{ color: '#ffd166' }} />
                   <span>Victory Screen</span>
+                </button>
+              )}
+
+              {onNewGame && (
+                <button
+                  type="button"
+                  className="globe-action-btn"
+                  onClick={onNewGame}
+                  title="Start a new expedition"
+                  style={{
+                    border: '1px solid rgba(42, 157, 143, 0.65)',
+                    background: 'linear-gradient(135deg, rgba(42, 157, 143, 0.25), rgba(72, 202, 228, 0.2))',
+                    color: '#48cae4',
+                  }}
+                >
+                  <RotateCcw size={14} />
+                  <span>New Game</span>
                 </button>
               )}
             </div>

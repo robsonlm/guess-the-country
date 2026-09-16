@@ -1081,6 +1081,7 @@ export function useGameState(isExternalModalOpen: boolean = false, isAdmin: bool
     }
     setGameElapsedSeconds(0);
     setIsGameStarted(true);
+    setIsGameComplete(false);
     setIsStartModalOpen(false);
     navigateToRoute('play');
 

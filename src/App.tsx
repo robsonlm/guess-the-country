@@ -102,7 +102,10 @@ export function App() {
   };
 
   const handleNewGameClick = () => {
-    if (score.currentStreak > 0 || solvedAlphas.length > 0 || score.total > 0) {
+    // Only prompt confirmation if an active game is currently in progress.
+    // When the game has already completed (e.g. exploring the globe after victory or on victory screen),
+    // there is no active run to interrupt or lose progress on.
+    if (isGameStarted && !isGameComplete && (score.currentStreak > 0 || solvedAlphas.length > 0 || score.total > 0)) {
       setIsConfirmNewGameOpen(true);
     } else {
       openStartModal();
@@ -111,6 +114,8 @@ export function App() {
 
   const handleConfirmNewGame = () => {
     setIsConfirmNewGameOpen(false);
+    setIsGlobeExploreOpen(false);
+    setIsCardsVictoryDismissed(false);
     openStartModal();
   };
 
@@ -241,6 +246,8 @@ export function App() {
               setIsAuthModalOpen(true);
               return;
             }
+            setIsGlobeExploreOpen(false);
+            setIsCardsVictoryDismissed(false);
             resetScore();
             startGame(name, config);
           }}
@@ -286,6 +293,7 @@ export function App() {
               onFinalThreeSubmit={handleFinalThreeSubmit}
               isExploreMode={isGameComplete && isGlobeExploreOpen}
               onExitExplore={() => setIsGlobeExploreOpen(false)}
+              onNewGame={handleNewGameClick}
               allCountries={countries}
             />
           ) : currentRound ? (
@@ -472,6 +480,8 @@ export function App() {
             setIsAuthModalOpen(true);
             return;
           }
+          setIsGlobeExploreOpen(false);
+          setIsCardsVictoryDismissed(false);
           resetScore();
           startGame(name, config);
         }}
