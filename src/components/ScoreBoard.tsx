@@ -13,7 +13,7 @@ export const ScoreBoard: React.FC<ScoreBoardProps> = ({ score }) => {
     <section className="score-board" id="score" aria-label="Game Scores">
       <div className="score-card">
         <span className="score-label">
-          <Check size={14} className="score-icon" /> Right
+          <Check size={13} className="score-icon" /> Right
         </span>
         <span className="score-value success" id="right">
           {score.right}
@@ -22,7 +22,7 @@ export const ScoreBoard: React.FC<ScoreBoardProps> = ({ score }) => {
 
       <div className="score-card">
         <span className="score-label">
-          <X size={14} className="score-icon" /> Wrong
+          <X size={13} className="score-icon" /> Wrong
         </span>
         <span className="score-value danger" id="wrong">
           {score.wrong}
@@ -31,7 +31,7 @@ export const ScoreBoard: React.FC<ScoreBoardProps> = ({ score }) => {
 
       <div className="score-card">
         <span className="score-label">
-          <Percent size={14} className="score-icon" /> Accuracy
+          <Percent size={13} className="score-icon" /> Accuracy
         </span>
         <span className="score-value highlight">
           <span id="total-per">{percentage}</span>%
@@ -43,9 +43,9 @@ export const ScoreBoard: React.FC<ScoreBoardProps> = ({ score }) => {
 
       <div className="score-card">
         <span className="score-label">
-          <Trophy size={14} className="score-icon" /> Best Streak
+          <Trophy size={13} className="score-icon" /> Best streak
         </span>
-        <span className="score-value" style={{ color: '#fbbf24' }}>
+        <span className="score-value brass">
           {score.bestStreak}
         </span>
       </div>

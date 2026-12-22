@@ -1,4 +1,18 @@
-import { Globe2, Flame, Volume2, VolumeX, Trophy, Settings as SettingsIcon, User, ShieldCheck, Home, RotateCcw, Clock, LogIn, LogOut } from 'lucide-react';
+import {
+  Globe2,
+  Flame,
+  Volume2,
+  VolumeX,
+  Trophy,
+  Settings as SettingsIcon,
+  User,
+  ShieldCheck,
+  Home,
+  RotateCcw,
+  Clock,
+  LogIn,
+  LogOut,
+} from 'lucide-react';
 import { UserSettings } from '../types/game';
 import { formatTimeElapsed } from '../services/leaderboard';
 
@@ -41,7 +55,6 @@ export const Header: React.FC<HeaderProps> = ({
   onNavigateHome,
   isInGame = false,
 }) => {
-
   return (
     <header className="app-header">
       <div
@@ -49,13 +62,18 @@ export const Header: React.FC<HeaderProps> = ({
         onClick={onNavigateHome}
         role={onNavigateHome ? 'button' : undefined}
         tabIndex={onNavigateHome ? 0 : undefined}
+        onKeyDown={(e) => {
+          if (onNavigateHome && (e.key === 'Enter' || e.key === ' ')) {
+            e.preventDefault();
+            onNavigateHome();
+          }
+        }}
         title={onNavigateHome ? 'Return to Main Menu' : undefined}
-        style={{ cursor: onNavigateHome ? 'pointer' : 'default' }}
       >
         <div className="brand-icon" aria-hidden="true">
-          <Globe2 size={22} />
+          <Globe2 size={18} strokeWidth={2.2} />
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+        <div className="brand-title-group">
           <h1 className="brand-title">
             <span className="brand-title-full">
               {settings.edition === 'us-states'
@@ -69,48 +87,18 @@ export const Header: React.FC<HeaderProps> = ({
                 ? 'US States'
                 : settings.edition === 'br-states'
                 ? 'BR States'
-                : 'Guess Country'}
+                : 'Atlas Trivia'}
             </span>
           </h1>
           {settings.edition === 'us-states' && (
-            <div
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '3px',
-                fontSize: '0.70rem',
-                fontWeight: 800,
-                padding: '2px 7px',
-                borderRadius: '9999px',
-                background: 'rgba(239, 68, 68, 0.18)',
-                color: '#fca5a5',
-                border: '1px solid rgba(239, 68, 68, 0.4)',
-              }}
-              title="Active Edition: US State Flags"
-            >
-              <span>🇺🇸</span>
-              <span>USA</span>
-            </div>
+            <span className="edition-tag edition-us" title="Active Edition: US State Flags">
+              US
+            </span>
           )}
           {settings.edition === 'br-states' && (
-            <div
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '3px',
-                fontSize: '0.70rem',
-                fontWeight: 800,
-                padding: '2px 7px',
-                borderRadius: '9999px',
-                background: 'rgba(34, 197, 94, 0.18)',
-                color: '#86efac',
-                border: '1px solid rgba(34, 197, 94, 0.45)',
-              }}
-              title="Active Edition: Brazilian State Flags"
-            >
-              <span>🇧🇷</span>
-              <span>BRA</span>
-            </div>
+            <span className="edition-tag edition-br" title="Active Edition: Brazilian State Flags">
+              BR
+            </span>
           )}
         </div>
       </div>
@@ -124,91 +112,53 @@ export const Header: React.FC<HeaderProps> = ({
             title="Return to Main Menu"
             aria-label="Main Menu"
           >
-            <Home size={17} />
+            <Home size={16} />
           </button>
         )}
 
         {isLoggedIn ? (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+          <div className="header-account-group">
             <button
               type="button"
-              className="action-btn header-player-btn"
+              className={`header-player-btn ${isAdmin ? 'is-admin' : ''}`}
               onClick={onOpenProfile}
               title={`Explorer: ${playerName} (Click to manage expedition settings)`}
-              style={{
-                fontSize: '0.78rem',
-                fontWeight: 600,
-                padding: '5px 11px',
-                borderRadius: '9999px',
-                border: isAdmin
-                  ? '1px solid rgba(16, 185, 129, 0.5)'
-                  : '1px solid rgba(14, 165, 233, 0.35)',
-                background: isAdmin
-                  ? 'rgba(16, 185, 129, 0.2)'
-                  : 'rgba(14, 165, 233, 0.12)',
-                color: isAdmin ? '#34d399' : '#38bdf8',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '5px',
-              }}
             >
               {userPhotoUrl ? (
                 <img
                   src={userPhotoUrl}
                   alt={playerName || 'Explorer'}
                   referrerPolicy="no-referrer"
-                  style={{
-                    width: '18px',
-                    height: '18px',
-                    borderRadius: '50%',
-                    objectFit: 'cover',
-                    boxShadow: '0 0 4px rgba(0,0,0,0.5)',
-                  }}
+                  className="header-player-avatar"
                 />
               ) : isAdmin ? (
-                <ShieldCheck size={14} style={{ color: '#10b981' }} />
+                <ShieldCheck size={14} />
               ) : (
-                <User size={14} style={{ color: '#38bdf8' }} />
+                <User size={14} />
               )}
-              <span className="header-player-name">
-                {playerName}
-              </span>
+              <span className="header-player-name">{playerName}</span>
             </button>
             {onSignOut && (
               <button
                 type="button"
-                className="icon-btn"
+                className="icon-btn header-signout-btn"
                 onClick={onSignOut}
                 title="Sign out of your explorer account"
                 aria-label="Sign out"
-                style={{ width: '30px', height: '30px', borderRadius: '50%' }}
               >
-                <LogOut size={13} />
+                <LogOut size={14} />
               </button>
             )}
           </div>
         ) : isInGame && onOpenAuth ? (
           <button
             type="button"
-            className="action-btn"
+            className="header-login-btn"
             onClick={onOpenAuth}
             title="Sign in or register to play"
-            style={{
-              fontSize: '0.78rem',
-              fontWeight: 700,
-              padding: '5px 12px',
-              borderRadius: '9999px',
-              background: 'linear-gradient(135deg, #0ea5e9, #2563eb)',
-              color: '#fff',
-              border: 'none',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px',
-              boxShadow: '0 4px 12px rgba(14, 165, 233, 0.3)',
-            }}
           >
-            <LogIn size={13} />
-            <span>Log In to Play</span>
+            <LogIn size={14} />
+            <span>Sign in</span>
           </button>
         ) : null}
 
@@ -225,21 +175,9 @@ export const Header: React.FC<HeaderProps> = ({
         {isInGame && onNewGame && (
           <button
             type="button"
-            className="action-btn header-new-game-btn"
+            className="header-new-game-btn"
             onClick={onNewGame}
             title="Start a new game (choose mode, continent, timer)"
-            style={{
-              fontSize: '0.82rem',
-              fontWeight: 700,
-              padding: '6px 12px',
-              borderRadius: '9999px',
-              border: '1px solid rgba(42, 157, 143, 0.65)',
-              background: 'linear-gradient(135deg, rgba(42, 157, 143, 0.25), rgba(72, 202, 228, 0.2))',
-              color: '#48cae4',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '5px',
-            }}
           >
             <RotateCcw size={13} />
             <span className="header-mode-full-text">New Game</span>
@@ -250,23 +188,22 @@ export const Header: React.FC<HeaderProps> = ({
         {currentStreak > 0 && (
           <div
             className={`streak-badge ${currentStreak >= 3 ? 'active' : ''}`}
-            title={`Current streak: ${currentStreak} correct in a row!`}
+            title={`Current streak: ${currentStreak} correct in a row`}
           >
-            <Flame size={16} className="streak-flame" />
+            <Flame size={15} className="streak-flame" />
             <span>{currentStreak}</span>
           </div>
         )}
 
         {onOpenLeaderboard && (
           <button
-            className="icon-btn"
+            className="icon-btn icon-btn-brass"
             onClick={onOpenLeaderboard}
             title="Global Leaderboards & Hall of Fame"
             aria-label="Global Leaderboards"
             type="button"
-            style={{ color: '#ffd166' }}
           >
-            <Trophy size={18} />
+            <Trophy size={16} />
           </button>
         )}
 
@@ -277,7 +214,7 @@ export const Header: React.FC<HeaderProps> = ({
           aria-label={settings.soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
           type="button"
         >
-          {settings.soundEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}
+          {settings.soundEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
         </button>
 
         <button
@@ -288,7 +225,7 @@ export const Header: React.FC<HeaderProps> = ({
           id="settings-btn"
           type="button"
         >
-          <SettingsIcon size={18} />
+          <SettingsIcon size={16} />
         </button>
       </div>
     </header>

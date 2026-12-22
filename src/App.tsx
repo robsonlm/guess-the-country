@@ -25,6 +25,8 @@ import { ExpeditionLoadingScreen } from './components/ExpeditionLoadingScreen';
 import { startBackgroundPrewarm } from './services/resourcePreloader';
 import { usePlayerAuth } from './hooks/usePlayerAuth';
 import './styles/App.css';
+import './styles/GlobeGame.css';
+import './styles/AtlasTheme.css';
 
 export function App() {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
