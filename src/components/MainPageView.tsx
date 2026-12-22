@@ -56,6 +56,7 @@ interface MainPageViewProps {
   ) => void;
   onOpenLeaderboard: () => void;
   onOpenAchievements: () => void;
+  onOpenDailyChallenge?: () => void;
   onOpenSettings?: () => void;
   onEnableAdmin: () => void;
 }
@@ -115,6 +116,7 @@ export const MainPageView: React.FC<MainPageViewProps> = ({
   onStartGame,
   onOpenLeaderboard,
   onOpenAchievements,
+  onOpenDailyChallenge,
   onEnableAdmin,
 }) => {
   const [name, setName] = useState(initialPlayerName);
@@ -131,11 +133,7 @@ export const MainPageView: React.FC<MainPageViewProps> = ({
 
   const handleLaunch = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    if (!isLoggedIn) {
-      onOpenAuth?.();
-      return;
-    }
-    onStartGame(sanitizePlayerName(name || initialPlayerName), {
+    onStartGame(sanitizePlayerName(name || initialPlayerName || 'Guest Explorer'), {
       edition: selectedEdition,
       mode: selectedMode,
       continent: selectedContinent,
@@ -217,6 +215,19 @@ export const MainPageView: React.FC<MainPageViewProps> = ({
               <span>Live global leaderboards and 15+ achievements</span>
             </div>
           </div>
+
+          {onOpenDailyChallenge && (
+            <button
+              type="button"
+              className="main-mode-pill active"
+              style={{ marginTop: '0.45rem', padding: '0.55rem 0.95rem' }}
+              onClick={onOpenDailyChallenge}
+            >
+              <Clock size={14} />
+              <span>Play today&apos;s Daily Atlas Challenge (10 flags)</span>
+              <ArrowRight size={14} />
+            </button>
+          )}
         </section>
 
         {/* Expedition Setup Panel */}
@@ -244,7 +255,7 @@ export const MainPageView: React.FC<MainPageViewProps> = ({
             <div className="main-auth-callout">
               <div className="main-auth-callout-text">
                 <Lock size={15} />
-                <span>Sign in to save your streak and post leaderboard times.</span>
+                <span>Playing as guest — sign in anytime to post global leaderboard records.</span>
               </div>
               <button type="button" className="main-auth-callout-btn" onClick={onOpenAuth}>
                 Sign in
@@ -262,13 +273,10 @@ export const MainPageView: React.FC<MainPageViewProps> = ({
                 id="explorer-name-input"
                 type="text"
                 className="main-text-input"
-                placeholder={isLoggedIn ? 'Enter explorer name' : 'Sign in to set explorer name'}
+                placeholder="Enter explorer name"
                 value={name}
                 maxLength={24}
                 onChange={(e) => setName(e.target.value)}
-                onClick={() => {
-                  if (!isLoggedIn) onOpenAuth?.();
-                }}
               />
             </div>
 
@@ -377,16 +385,19 @@ export const MainPageView: React.FC<MainPageViewProps> = ({
             </div>
 
             <div className="main-launch-footer">
-              {isLoggedIn ? (
-                <button type="submit" className="main-btn-start-large">
-                  <span>Start expedition</span>
-                  <ArrowRight size={17} />
-                </button>
-              ) : (
-                <button type="button" className="main-btn-start-large" onClick={onOpenAuth}>
-                  <LogIn size={17} />
-                  <span>Sign in to play</span>
-                  <ArrowRight size={17} />
+              <button type="submit" className="main-btn-start-large">
+                <span>{isLoggedIn ? 'Start expedition' : 'Play now as guest'}</span>
+                <ArrowRight size={17} />
+              </button>
+
+              {!isLoggedIn && (
+                <button
+                  type="button"
+                  className="main-admin-link-btn"
+                  onClick={onOpenAuth}
+                >
+                  <LogIn size={13} />
+                  <span>Sign in</span>
                 </button>
               )}
 

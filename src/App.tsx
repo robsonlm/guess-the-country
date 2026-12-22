@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { AlertCircle, RefreshCw, Sparkles, Flame } from 'lucide-react';
 import { useGameState } from './hooks/useGameState';
 import { Header } from './components/Header';
@@ -13,10 +13,6 @@ import { LastAnswerCard } from './components/LastAnswerCard';
 import { MasteredFlagsTray } from './components/MasteredFlagsTray';
 import { VictoryModal } from './components/VictoryModal';
 import { GlobeVictoryModal } from './components/GlobeVictoryModal';
-import { GlobeGameView } from './components/GlobeGameView';
-import { AchievementsModal } from './components/AchievementsModal';
-import { LeaderboardModal } from './components/LeaderboardModal';
-import { SettingsModal } from './components/SettingsModal';
 import { PauseModal } from './components/PauseModal';
 import { StartGameModal } from './components/StartGameModal';
 import { ConfirmNewGameModal } from './components/ConfirmNewGameModal';
@@ -28,6 +24,22 @@ import './styles/App.css';
 import './styles/GlobeGame.css';
 import './styles/AtlasTheme.css';
 
+const GlobeGameView = lazy(() =>
+  import('./components/GlobeGameView').then((m) => ({ default: m.GlobeGameView }))
+);
+const LeaderboardModal = lazy(() =>
+  import('./components/LeaderboardModal').then((m) => ({ default: m.LeaderboardModal }))
+);
+const AchievementsModal = lazy(() =>
+  import('./components/AchievementsModal').then((m) => ({ default: m.AchievementsModal }))
+);
+const SettingsModal = lazy(() =>
+  import('./components/SettingsModal').then((m) => ({ default: m.SettingsModal }))
+);
+const DailyChallengeModal = lazy(() =>
+  import('./components/DailyChallengeModal').then((m) => ({ default: m.DailyChallengeModal }))
+);
+
 export function App() {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isAchievementsOpen, setIsAchievementsOpen] = useState(false);
@@ -35,6 +47,7 @@ export function App() {
   const [isLeaderboardOpen, setIsLeaderboardOpen] = useState(false);
   const [isConfirmNewGameOpen, setIsConfirmNewGameOpen] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [isDailyChallengeOpen, setIsDailyChallengeOpen] = useState(false);
   const [authPromptMessage, setAuthPromptMessage] = useState<string | undefined>(undefined);
   const [recentLeaderboardEntryId, setRecentLeaderboardEntryId] = useState<string | null>(null);
   const [isCardsVictoryDismissed, setIsCardsVictoryDismissed] = useState(false);
@@ -126,14 +139,8 @@ export function App() {
     startBackgroundPrewarm();
   }, []);
 
-  // Enforce player login: unauthenticated users cannot access active gameplay (#play)
-  useEffect(() => {
-    if (authReady && !isLoggedIn && isGameStarted) {
-      navigateToHome();
-      setAuthPromptMessage('Player login required. Sign in or create an account to start playing!');
-      setIsAuthModalOpen(true);
-    }
-  }, [authReady, isLoggedIn, isGameStarted, navigateToHome]);
+  // Guest play is enabled — auth is optional (used for global leaderboard & sync)
+  void authReady;
 
   const handleOpenLeaderboard = (entryId?: string) => {
     setRecentLeaderboardEntryId(entryId || null);
@@ -243,18 +250,14 @@ export function App() {
             setIsAuthModalOpen(true);
           }}
           onStartGame={(name, config) => {
-            if (!isLoggedIn) {
-              setAuthPromptMessage('Please log in or create an account to start playing!');
-              setIsAuthModalOpen(true);
-              return;
-            }
             setIsGlobeExploreOpen(false);
             setIsCardsVictoryDismissed(false);
             resetScore();
-            startGame(name, config);
+            startGame(name || 'Guest Explorer', config);
           }}
           onOpenLeaderboard={() => handleOpenLeaderboard()}
           onOpenAchievements={() => setIsAchievementsOpen(true)}
+          onOpenDailyChallenge={() => setIsDailyChallengeOpen(true)}
           onOpenSettings={() => setIsSettingsOpen(true)}
           onEnableAdmin={() => {
             openStartModal();
@@ -275,29 +278,40 @@ export function App() {
 
           {/* Render 3D Globe Mode OR Classic/Challenger Card Mode */}
           {settings.gameMode === 'globe' ? (
-            <GlobeGameView
-              edition={settings.edition}
-              targetCountry={currentRound?.targetCountry ?? countries[0]}
-              options={currentRound?.options ?? []}
-              onSelect={handleChoice}
-              selectedOptionIndex={selectedOptionIndex}
-              isResolving={isResolving}
-              conqueredAlphas={solvedAlphas}
-              totalCountriesCount={currentRound?.totalCount ?? countries.length}
-              mistakesCount={globeMistakes}
-              streak={score.currentStreak}
-              lifelineState={lifelineState}
-              onUseCapital={onUseCapital}
-              disabled={isPaused || (isGameComplete && !isGlobeExploreOpen)}
-              isAdmin={isAdmin}
-              isFinalThree={!isGameComplete && (currentRound?.isFinalThree ?? false)}
-              finalThreeTargets={!isGameComplete ? currentRound?.finalThreeTargets : undefined}
-              onFinalThreeSubmit={handleFinalThreeSubmit}
-              isExploreMode={isGameComplete && isGlobeExploreOpen}
-              onExitExplore={() => setIsGlobeExploreOpen(false)}
-              onNewGame={handleNewGameClick}
-              allCountries={countries}
-            />
+            <Suspense
+              fallback={
+                <div className="state-container">
+                  <div className="spinner" />
+                  <p style={{ color: 'var(--text-muted)', fontSize: '0.95rem' }}>
+                    Loading 3D Earth…
+                  </p>
+                </div>
+              }
+            >
+              <GlobeGameView
+                edition={settings.edition}
+                targetCountry={currentRound?.targetCountry ?? countries[0]}
+                options={currentRound?.options ?? []}
+                onSelect={handleChoice}
+                selectedOptionIndex={selectedOptionIndex}
+                isResolving={isResolving}
+                conqueredAlphas={solvedAlphas}
+                totalCountriesCount={currentRound?.totalCount ?? countries.length}
+                mistakesCount={globeMistakes}
+                streak={score.currentStreak}
+                lifelineState={lifelineState}
+                onUseCapital={onUseCapital}
+                disabled={isPaused || (isGameComplete && !isGlobeExploreOpen)}
+                isAdmin={isAdmin}
+                isFinalThree={!isGameComplete && (currentRound?.isFinalThree ?? false)}
+                finalThreeTargets={!isGameComplete ? currentRound?.finalThreeTargets : undefined}
+                onFinalThreeSubmit={handleFinalThreeSubmit}
+                isExploreMode={isGameComplete && isGlobeExploreOpen}
+                onExitExplore={() => setIsGlobeExploreOpen(false)}
+                onNewGame={handleNewGameClick}
+                allCountries={countries}
+              />
+            </Suspense>
           ) : currentRound ? (
             <>
               {/* Question Display: Standard Flag Card OR Reverse Name Card */}
@@ -419,37 +433,60 @@ export function App() {
       )}
 
       {/* Global Hall of Fame & Leaderboard Modal */}
-      <LeaderboardModal
-        key={`leaderboard-${isLeaderboardOpen}-${settings.edition}-${settings.gameMode}-${settings.continentFilter}-${settings.usRegionFilter}-${settings.brRegionFilter}-${settings.timerMode}`}
-        isOpen={isLeaderboardOpen}
-        onClose={() => setIsLeaderboardOpen(false)}
-        recentSubmittedEntryId={recentLeaderboardEntryId}
-        defaultEdition={settings.edition}
-        defaultGameMode={settings.gameMode}
-        defaultContinent={settings.continentFilter}
-        defaultUsRegion={settings.usRegionFilter}
-        defaultBrRegion={settings.brRegionFilter}
-        defaultTimerMode={settings.timerMode}
-        isAdmin={isAdmin}
-      />
+      {isLeaderboardOpen && (
+        <Suspense fallback={null}>
+          <LeaderboardModal
+            key={`leaderboard-${isLeaderboardOpen}-${settings.edition}-${settings.gameMode}-${settings.continentFilter}-${settings.usRegionFilter}-${settings.brRegionFilter}-${settings.timerMode}`}
+            isOpen={isLeaderboardOpen}
+            onClose={() => setIsLeaderboardOpen(false)}
+            recentSubmittedEntryId={recentLeaderboardEntryId}
+            defaultEdition={settings.edition}
+            defaultGameMode={settings.gameMode}
+            defaultContinent={settings.continentFilter}
+            defaultUsRegion={settings.usRegionFilter}
+            defaultBrRegion={settings.brRegionFilter}
+            defaultTimerMode={settings.timerMode}
+            isAdmin={isAdmin}
+          />
+        </Suspense>
+      )}
 
       {/* Trophy Shelf & Achievements Modal */}
-      <AchievementsModal
-        isOpen={isAchievementsOpen}
-        onClose={() => setIsAchievementsOpen(false)}
-        achievements={achievements}
-      />
+      {isAchievementsOpen && (
+        <Suspense fallback={null}>
+          <AchievementsModal
+            isOpen={isAchievementsOpen}
+            onClose={() => setIsAchievementsOpen(false)}
+            achievements={achievements}
+          />
+        </Suspense>
+      )}
 
       {/* Settings Modal */}
-      <SettingsModal
-        isOpen={isSettingsOpen}
-        onClose={() => setIsSettingsOpen(false)}
-        settings={settings}
-        localInfo={localInfo}
-        onSaveSettings={updateSettings}
-        onResetScore={resetScore}
-        onReSyncData={reSyncData}
-      />
+      {isSettingsOpen && (
+        <Suspense fallback={null}>
+          <SettingsModal
+            isOpen={isSettingsOpen}
+            onClose={() => setIsSettingsOpen(false)}
+            settings={settings}
+            localInfo={localInfo}
+            onSaveSettings={updateSettings}
+            onResetScore={resetScore}
+            onReSyncData={reSyncData}
+          />
+        </Suspense>
+      )}
+
+      {/* Daily Atlas Challenge Modal */}
+      {isDailyChallengeOpen && (
+        <Suspense fallback={null}>
+          <DailyChallengeModal
+            isOpen={isDailyChallengeOpen}
+            onClose={() => setIsDailyChallengeOpen(false)}
+            countries={countries}
+          />
+        </Suspense>
+      )}
 
       {/* Confirm Stop Current Game Modal */}
       <ConfirmNewGameModal
@@ -477,15 +514,10 @@ export function App() {
         usRegionFilter={settings.usRegionFilter}
         brRegionFilter={settings.brRegionFilter}
         onStart={(name, config) => {
-          if (!isLoggedIn) {
-            setAuthPromptMessage('Please log in or create an account to start playing!');
-            setIsAuthModalOpen(true);
-            return;
-          }
           setIsGlobeExploreOpen(false);
           setIsCardsVictoryDismissed(false);
           resetScore();
-          startGame(name, config);
+          startGame(name || 'Guest Explorer', config);
         }}
         onEnableAdmin={() => {
           openStartModal();

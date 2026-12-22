@@ -15,8 +15,14 @@ service cloud.firestore {
         && request.resource.data.playerName.size() >= 1
         && request.resource.data.playerName.size() <= 24
         && request.resource.data.totalCountries is number
+        && request.resource.data.totalCountries > 0
+        && request.resource.data.totalCountries <= 300
         && request.resource.data.conqueredCount is number
+        && request.resource.data.conqueredCount >= 0
+        && request.resource.data.conqueredCount <= request.resource.data.totalCountries
         && request.resource.data.mistakesCount is number
+        && request.resource.data.mistakesCount >= 0
+        && request.resource.data.mistakesCount <= 1000
         && request.resource.data.date is string;
 
       // Entries cannot be modified once posted
@@ -36,10 +42,9 @@ service cloud.firestore {
       allow read, write: if request.auth != null && request.auth.token.admin == true;
     }
 
-    // Users collection: authenticated players can read profiles and manage their own document
+    // Users collection: players can only read and manage their own document
     match /users/{userId} {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null && request.auth.uid == userId;
+      allow read, write: if request.auth != null && request.auth.uid == userId;
     }
 
     // Default deny for everything else

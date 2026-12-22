@@ -378,7 +378,12 @@ function cleanEntry(entry: LeaderboardEntry): LeaderboardEntry {
   };
 }
 
-/**
+function stripUndefined<T extends Record<string, unknown>>(obj: T): Partial<T> {
+  return Object.fromEntries(
+    Object.entries(obj).filter(([, value]) => value !== undefined)
+  ) as Partial<T>;
+}
+
 /**
  * Submits a leaderboard entry to Firestore.
  * Supports Cloud Functions when deployed; gracefully uses direct Firestore
@@ -392,6 +397,7 @@ export async function saveEntryToFirebase(entry: LeaderboardEntry): Promise<bool
       await ensureAnonymousFallback();
     }
     const cleaned = cleanEntry(entry);
+    const firestorePayload = stripUndefined(cleaned as unknown as Record<string, unknown>);
     if (ENABLE_CLOUD_FUNCTIONS && functions) {
       try {
         const callable = httpsCallable<{ entry: LeaderboardEntry }, SubmitScoreResponse>(
@@ -405,7 +411,7 @@ export async function saveEntryToFirebase(entry: LeaderboardEntry): Promise<bool
       }
     }
     const docRef = doc(db, 'leaderboard', cleaned.id);
-    await setDoc(docRef, cleaned);
+    await setDoc(docRef, firestorePayload);
     return true;
   } catch (err) {
     console.warn('[Firebase] Failed to write entry to Firestore:', err);
