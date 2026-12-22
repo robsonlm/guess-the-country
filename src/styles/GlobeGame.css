@@ -17,69 +17,6 @@
   justify-content: space-between;
 }
 
-/* --- Continent Expedition Selector Bar --- */
-.globe-continent-selector-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: rgba(13, 22, 38, 0.75);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: var(--radius-md);
-  padding: 4px 10px;
-  backdrop-filter: blur(12px);
-  gap: 6px;
-  flex-wrap: wrap;
-  flex-shrink: 0;
-}
-
-.globe-continent-selector-label {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.globe-continent-pills {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex-wrap: wrap;
-}
-
-.globe-continent-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: var(--text-muted);
-  padding: 3px 9px;
-  border-radius: 9999px;
-  font-size: 0.74rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all var(--transition-fast);
-}
-
-.globe-continent-pill:hover:not(:disabled) {
-  background: rgba(42, 157, 143, 0.2);
-  border-color: rgba(42, 157, 143, 0.5);
-  color: #fff;
-  transform: translateY(-1px);
-}
-
-.globe-continent-pill.active {
-  background: linear-gradient(135deg, rgba(42, 157, 143, 0.35), rgba(72, 202, 228, 0.35));
-  border-color: #2a9d8f;
-  color: #48cae4;
-  font-weight: 700;
-  box-shadow: 0 0 10px rgba(42, 157, 143, 0.35);
-}
-
 /* --- Globe Stage Card --- */
 .globe-stage {
   position: relative;
@@ -215,7 +152,7 @@
   align-items: center;
   gap: 6px;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: transform var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), opacity var(--transition-fast);
 }
 
 .globe-action-btn:hover {
@@ -342,7 +279,7 @@
   align-items: center;
   gap: 0.25rem;
   cursor: pointer;
-  transition: all var(--transition-bounce);
+  transition: transform var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), opacity var(--transition-fast);
   backdrop-filter: blur(12px);
   box-shadow: var(--shadow-sm);
   outline: none;
@@ -524,7 +461,7 @@
   flex-direction: column;
   gap: 0.4rem;
   cursor: pointer;
-  transition: all var(--transition-bounce);
+  transition: transform var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), opacity var(--transition-fast);
   backdrop-filter: blur(12px);
   outline: none;
 }
@@ -593,7 +530,7 @@
   display: inline-flex;
   align-items: center;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: transform var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), opacity var(--transition-fast);
 }
 
 .final-target-focus-btn:hover {
@@ -622,25 +559,6 @@
   min-height: 44px;
 }
 
-.final-assigned-preview {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: rgba(0, 0, 0, 0.45);
-  border: 1px solid rgba(56, 189, 248, 0.4);
-  border-radius: 8px;
-  padding: 4px 8px;
-}
-
-.final-assigned-flag-thumb {
-  width: 32px;
-  height: 22px;
-  object-fit: contain;
-  border-radius: 3px;
-  background: #000;
-  flex-shrink: 0;
-}
-
 .final-assigned-flag-name {
   font-size: 0.8rem;
   font-weight: 600;
@@ -661,7 +579,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 4px;
-  transition: all 0.2s;
+  transition: transform var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), opacity var(--transition-fast);
 }
 
 .final-assigned-clear-btn:hover {
@@ -755,7 +673,7 @@
   align-items: center;
   gap: 10px;
   cursor: not-allowed;
-  transition: all var(--transition-bounce);
+  transition: transform var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), opacity var(--transition-fast);
   min-width: 320px;
   justify-content: center;
 }
@@ -778,17 +696,11 @@
 }
 
 /* Text Variant Switches */
-.conquest-compact-text,
-.mistakes-compact-text,
-.assigned-compact-text,
-.submit-compact-text {
+.conquest-compact-text, .mistakes-compact-text, .assigned-compact-text, .submit-compact-text {
   display: none;
 }
 
-.conquest-full-text,
-.mistakes-full-text,
-.assigned-full-text,
-.submit-full-text {
+.conquest-full-text, .mistakes-full-text, .assigned-full-text, .submit-full-text {
   display: inline;
 }
 
@@ -814,46 +726,12 @@
   }
 
   /* Text Variant Switches on Mobile */
-  .conquest-compact-text,
-  .mistakes-compact-text,
-  .assigned-compact-text,
-  .submit-compact-text {
+  .conquest-compact-text, .mistakes-compact-text, .assigned-compact-text, .submit-compact-text {
     display: inline;
   }
 
-  .conquest-full-text,
-  .mistakes-full-text,
-  .assigned-full-text,
-  .submit-full-text {
+  .conquest-full-text, .mistakes-full-text, .assigned-full-text, .submit-full-text {
     display: none;
-  }
-
-  /* Continent Selector Bar */
-  .globe-continent-selector-bar {
-    padding: 2px 6px;
-    gap: 4px;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    border-radius: var(--radius-sm);
-    flex-shrink: 0;
-  }
-  .globe-continent-selector-bar::-webkit-scrollbar {
-    display: none;
-  }
-  .globe-continent-selector-label {
-    display: none !important;
-  }
-  .globe-continent-pills {
-    flex-wrap: nowrap;
-    gap: 3px;
-  }
-  .globe-continent-pill {
-    padding: 2px 7px;
-    font-size: 0.68rem;
-    white-space: nowrap;
-    flex-shrink: 0;
   }
 
   /* Globe Stage Canvas */
@@ -1090,15 +968,6 @@
     min-height: 22px;
     margin-top: 1px;
   }
-  .final-assigned-preview {
-    padding: 2px 4px;
-    gap: 4px;
-    border-radius: 5px;
-  }
-  .final-assigned-flag-thumb {
-    width: 20px;
-    height: 14px;
-  }
   .final-assigned-flag-name {
     font-size: 0.66rem;
     font-weight: 700;
@@ -1180,7 +1049,7 @@
   color: #ffd166 !important;
   font-weight: 700 !important;
   box-shadow: 0 0 12px rgba(245, 158, 11, 0.2) !important;
-  transition: all 0.2s ease !important;
+  transition: transform var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), opacity var(--transition-fast);
 }
 
 .victory-return-btn:hover {
@@ -1258,7 +1127,7 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: transform var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), opacity var(--transition-fast);
   padding: 0;
 }
 
@@ -1387,7 +1256,7 @@
   padding: 4px 10px;
   border-radius: 8px;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: transform var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), opacity var(--transition-fast);
 }
 
 .explore-action-btn:hover {

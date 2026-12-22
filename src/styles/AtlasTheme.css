@@ -10,13 +10,7 @@ h1, h2, h3, .brand-title, .main-hero-title, .score-value, .reverse-country-name,
   letter-spacing: -0.025em;
 }
 
-.header-timer-badge,
-.timer-digits,
-.score-value,
-.atlas-stat-num,
-.mini-podium-time,
-.streak-badge,
-.choice-key {
+.header-timer-badge, .timer-digits, .score-value, .atlas-stat-num, .mini-podium-time, .streak-badge, .choice-key {
   font-variant-numeric: tabular-nums;
 }
 
@@ -198,8 +192,7 @@ h1, h2, h3, .brand-title, .main-hero-title, .score-value, .reverse-country-name,
     color: var(--text-main);
     transform: translateY(-1px);
   }
-  .header-player-btn:hover,
-  .header-new-game-btn:hover {
+  .header-player-btn:hover, .header-new-game-btn:hover {
     border-color: var(--border-active);
     background: rgba(229, 169, 60, 0.1);
   }
@@ -209,10 +202,7 @@ h1, h2, h3, .brand-title, .main-hero-title, .score-value, .reverse-country-name,
   }
 }
 
-.icon-btn:active,
-.header-player-btn:active,
-.header-new-game-btn:active,
-.header-login-btn:active {
+.icon-btn:active, .header-player-btn:active, .header-new-game-btn:active, .header-login-btn:active {
   transform: scale(0.96);
 }
 
@@ -497,8 +487,7 @@ h1, h2, h3, .brand-title, .main-hero-title, .score-value, .reverse-country-name,
   gap: 0.4rem;
 }
 
-.main-input-label,
-.main-config-label {
+.main-input-label, .main-config-label {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -534,17 +523,13 @@ h1, h2, h3, .brand-title, .main-hero-title, .score-value, .reverse-country-name,
   gap: 0.45rem;
 }
 
-.main-mode-pills,
-.main-continent-pills,
-.main-timer-pills {
+.main-mode-pills, .main-continent-pills, .main-timer-pills {
   display: flex;
   flex-wrap: wrap;
   gap: 0.45rem;
 }
 
-.main-mode-pill,
-.main-continent-pill,
-.main-timer-pill {
+.main-mode-pill, .main-continent-pill, .main-timer-pill {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
@@ -567,9 +552,7 @@ h1, h2, h3, .brand-title, .main-hero-title, .score-value, .reverse-country-name,
   color: var(--text-muted);
 }
 
-.main-mode-pill.active,
-.main-continent-pill.active,
-.main-timer-pill.active {
+.main-mode-pill.active, .main-continent-pill.active, .main-timer-pill.active {
   background: rgba(229, 169, 60, 0.14);
   border-color: var(--border-active);
   color: var(--text-main);
@@ -582,18 +565,14 @@ h1, h2, h3, .brand-title, .main-hero-title, .score-value, .reverse-country-name,
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .main-mode-pill:hover:not(.active),
-  .main-continent-pill:hover:not(.active),
-  .main-timer-pill:hover:not(.active) {
+  .main-mode-pill:hover:not(.active), .main-continent-pill:hover:not(.active), .main-timer-pill:hover:not(.active) {
     background: var(--surface-subtle);
     border-color: var(--border-strong);
     color: var(--text-main);
   }
 }
 
-.main-mode-pill:active,
-.main-continent-pill:active,
-.main-timer-pill:active {
+.main-mode-pill:active, .main-continent-pill:active, .main-timer-pill:active {
   transform: scale(0.97);
 }
 
@@ -798,8 +777,7 @@ h1, h2, h3, .brand-title, .main-hero-title, .score-value, .reverse-country-name,
 /* --------------------------------------------------------------------------
    Gameplay Specimen Plate (FlagCard & ReverseFlagCard)
    -------------------------------------------------------------------------- */
-.flag-card,
-.reverse-flag-card {
+.flag-card, .reverse-flag-card {
   background: var(--surface-card);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-lg);
@@ -838,8 +816,7 @@ h1, h2, h3, .brand-title, .main-hero-title, .score-value, .reverse-country-name,
 }
 
 /* Subtle brass cartographic corner reticles */
-.flag-specimen-frame::before,
-.flag-specimen-frame::after {
+.flag-specimen-frame::before, .flag-specimen-frame::after {
   content: '';
   position: absolute;
   width: 12px;
@@ -1040,49 +1017,6 @@ h1, h2, h3, .brand-title, .main-hero-title, .score-value, .reverse-country-name,
   box-shadow: 0 8px 24px -6px var(--primary-glow);
 }
 
-/* --------------------------------------------------------------------------
-   3D Globe HUD — Modern Cartographic Atlas Overrides
-   -------------------------------------------------------------------------- */
-.globe-continent-selector-bar {
-  background: var(--surface-card);
-  border: 1px solid var(--border-card);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
-}
-
-.globe-continent-selector-label {
-  text-transform: none;
-  letter-spacing: 0.01em;
-  color: var(--text-dim);
-}
-
-.globe-continent-pill {
-  background: var(--surface-inset);
-  border: 1px solid var(--border-card);
-  color: var(--text-muted);
-  transition: transform var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .globe-continent-pill:hover:not(:disabled):not(.active) {
-    background: var(--surface-subtle);
-    border-color: var(--border-strong);
-    color: var(--text-main);
-    transform: translateY(-1px);
-  }
-}
-
-.globe-continent-pill:active:not(:disabled) {
-  transform: scale(0.96);
-}
-
-.globe-continent-pill.active {
-  background: rgba(229, 169, 60, 0.16);
-  border-color: var(--border-active);
-  color: var(--primary-light);
-  box-shadow: 0 0 0 1px rgba(229, 169, 60, 0.18) inset;
-}
-
 .globe-stage {
   background:
     radial-gradient(circle at 50% 45%, rgba(16, 42, 62, 0.92) 0%, #040b12 78%);
@@ -1136,47 +1070,36 @@ h1, h2, h3, .brand-title, .main-hero-title, .score-value, .reverse-country-name,
   background: rgba(6, 16, 24, 0.45);
 }
 
-.modal-close-btn,
-.close-btn {
+.modal-close-btn, .close-btn {
   background: var(--surface-subtle);
   border: 1px solid var(--border-card);
   color: var(--text-muted);
   transition: transform var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
 }
 
-.modal-close-btn:active,
-.close-btn:active {
+.modal-close-btn:active, .close-btn:active {
   transform: scale(0.94);
 }
 
-.leaderboard-active-filter-strip,
-.leaderboard-filters-drawer,
-.leaderboard-category-tabs-bar {
+.leaderboard-active-filter-strip, .leaderboard-filters-drawer, .leaderboard-category-tabs-bar {
   background: rgba(6, 16, 24, 0.5);
   border-color: var(--border-card);
 }
 
-.leaderboard-summary-chip,
-.leaderboard-filter-pill,
-.leaderboard-category-tab,
-.leaderboard-filter-toggle-btn {
+.leaderboard-summary-chip, .leaderboard-filter-pill, .leaderboard-category-tab, .leaderboard-filter-toggle-btn {
   background: var(--surface-inset);
   border: 1px solid var(--border-card);
   color: var(--text-muted);
   transition: transform var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
 }
 
-.leaderboard-filter-pill.active,
-.leaderboard-category-tab.active,
-.leaderboard-filter-toggle-btn.active {
+.leaderboard-filter-pill.active, .leaderboard-category-tab.active, .leaderboard-filter-toggle-btn.active {
   background: rgba(229, 169, 60, 0.16);
   border-color: var(--border-active);
   color: var(--primary-light);
 }
 
-.leaderboard-filter-pill:active,
-.leaderboard-category-tab:active,
-.leaderboard-filter-toggle-btn:active {
+.leaderboard-filter-pill:active, .leaderboard-category-tab:active, .leaderboard-filter-toggle-btn:active {
   transform: scale(0.97);
 }
 
@@ -1220,17 +1143,6 @@ h1, h2, h3, .brand-title, .main-hero-title, .score-value, .reverse-country-name,
 
 .action-btn:active:not(:disabled) {
   transform: scale(0.97);
-}
-
-.form-input {
-  background: var(--surface-inset);
-  border: 1px solid var(--border-card);
-  color: var(--text-main);
-}
-
-.form-input:focus {
-  border-color: var(--border-active);
-  background: rgba(4, 11, 17, 0.85);
 }
 
 /* --------------------------------------------------------------------------
