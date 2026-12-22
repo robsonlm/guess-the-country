@@ -83,6 +83,8 @@ export function App() {
     isPaused,
     isLoading,
     isPreloading,
+    isGlobeSceneReady,
+    setIsGlobeSceneReady,
     preloadProgress,
     preloadStage,
     isResolving,
@@ -301,7 +303,7 @@ export function App() {
                 streak={score.currentStreak}
                 lifelineState={lifelineState}
                 onUseCapital={onUseCapital}
-                disabled={isPaused || (isGameComplete && !isGlobeExploreOpen)}
+                disabled={isPaused || !isGlobeSceneReady || (isGameComplete && !isGlobeExploreOpen)}
                 isAdmin={isAdmin}
                 isFinalThree={!isGameComplete && (currentRound?.isFinalThree ?? false)}
                 finalThreeTargets={!isGameComplete ? currentRound?.finalThreeTargets : undefined}
@@ -309,6 +311,7 @@ export function App() {
                 isExploreMode={isGameComplete && isGlobeExploreOpen}
                 onExitExplore={() => setIsGlobeExploreOpen(false)}
                 onNewGame={handleNewGameClick}
+                onReadyChange={setIsGlobeSceneReady}
                 allCountries={countries}
               />
             </Suspense>

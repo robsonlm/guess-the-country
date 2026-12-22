@@ -28,6 +28,7 @@ import {
   GeoFeature,
 } from '../services/countriesGeo';
 import { getEarthTextureUrls, getFlagUrl } from '../services/countriesApi';
+import { getCachedAssetUrl, prefetchLocalAssets } from '../services/localAssetCache';
 import { ProgressiveFlag } from './ProgressiveFlag';
 import '../styles/GlobeGame.css';
 
@@ -55,6 +56,7 @@ interface GlobeGameViewProps {
   isExploreMode?: boolean;
   onExitExplore?: () => void;
   onNewGame?: () => void;
+  onReadyChange?: (ready: boolean) => void;
   allCountries?: Country[];
 }
 
@@ -81,6 +83,7 @@ export const GlobeGameView: React.FC<GlobeGameViewProps> = ({
   isExploreMode = false,
   onExitExplore,
   onNewGame,
+  onReadyChange,
   allCountries = [],
 }) => {
   const globeContainerRef = useRef<HTMLDivElement | null>(null);
@@ -88,6 +91,32 @@ export const GlobeGameView: React.FC<GlobeGameViewProps> = ({
   const [geoFeatures, setGeoFeatures] = useState<GeoFeature[]>([]);
   const [isAutoRotating, setIsAutoRotating] = useState(false);
   const [isGlobeReady, setIsGlobeReady] = useState(false);
+  const [isTexturesReady, setIsTexturesReady] = useState(false);
+  const [cacheSource, setCacheSource] = useState<'cache' | 'network' | 'fallback' | null>(null);
+
+  const isGeoReady = geoFeatures.length > 0;
+  const isFullyReady = isGlobeReady && isGeoReady && isTexturesReady;
+  const loadingPercent =
+    (isGlobeReady ? 30 : 10) +
+    (isTexturesReady ? 35 : 0) +
+    (isGeoReady ? 35 : 0);
+  const loadingStage = !isGlobeReady
+    ? 'Initializing 3D globe renderer…'
+    : !isTexturesReady
+    ? 'Loading Earth textures (checking local cache)…'
+    : !isGeoReady
+    ? 'Loading map boundaries & coordinates…'
+    : 'Ready';
+
+  useEffect(() => {
+    onReadyChange?.(isFullyReady);
+  }, [isFullyReady, onReadyChange]);
+
+  useEffect(() => {
+    return () => {
+      onReadyChange?.(false);
+    };
+  }, [onReadyChange]);
 
   const isUsStatesEdition =
     edition === 'us-states' ||
@@ -163,9 +192,10 @@ export const GlobeGameView: React.FC<GlobeGameViewProps> = ({
     };
   }, [activeEdition]);
 
-  // 2. Initialize Globe instance
+  // 2. Initialize Globe instance with persistent local Cache API textures first
   useEffect(() => {
     if (!globeContainerRef.current) return;
+    let cancelled = false;
 
     const width = globeContainerRef.current.clientWidth || 800;
     const height = globeContainerRef.current.clientHeight || 540;
@@ -180,8 +210,6 @@ export const GlobeGameView: React.FC<GlobeGameViewProps> = ({
       .showAtmosphere(true)
       .atmosphereColor('#2a9d8f')
       .atmosphereAltitude(0.22)
-      .globeImageUrl(lowTextures.blueMarbleUrl)
-      .bumpImageUrl(lowTextures.topologyUrl)
       .pointLat('lat')
       .pointLng('lng')
       .pointColor('color')
@@ -202,22 +230,36 @@ export const GlobeGameView: React.FC<GlobeGameViewProps> = ({
     globeInstanceRef.current = globe;
     setIsGlobeReady(true);
 
-    // Progressive upgrade: decode high-res textures in background and swap onto globe
-    const highMarbleImg = new Image();
-    highMarbleImg.onload = () => {
-      if (globeInstanceRef.current) {
-        globeInstanceRef.current.globeImageUrl(highTextures.blueMarbleUrl);
-      }
-    };
-    highMarbleImg.src = highTextures.blueMarbleUrl;
+    // Load low-res textures from local persistent Cache API first for instant readiness
+    Promise.all([
+      getCachedAssetUrl(lowTextures.blueMarbleUrl),
+      getCachedAssetUrl(lowTextures.topologyUrl),
+    ])
+      .then(([marble, topology]) => {
+        if (cancelled || !globeInstanceRef.current) return;
+        setCacheSource(marble.source === 'cache' && topology.source === 'cache' ? 'cache' : marble.source);
+        globeInstanceRef.current.globeImageUrl(marble.url).bumpImageUrl(topology.url);
+        setIsTexturesReady(true);
 
-    const highBumpImg = new Image();
-    highBumpImg.onload = () => {
-      if (globeInstanceRef.current) {
-        globeInstanceRef.current.bumpImageUrl(highTextures.topologyUrl);
-      }
-    };
-    highBumpImg.src = highTextures.topologyUrl;
+        // Background upgrade: cache and swap high-res textures once available locally
+        prefetchLocalAssets([highTextures.blueMarbleUrl, highTextures.topologyUrl]).catch(() => {});
+        getCachedAssetUrl(highTextures.blueMarbleUrl).then((highMarble) => {
+          if (!cancelled && globeInstanceRef.current) {
+            globeInstanceRef.current.globeImageUrl(highMarble.url);
+          }
+        });
+        getCachedAssetUrl(highTextures.topologyUrl).then((highTopo) => {
+          if (!cancelled && globeInstanceRef.current) {
+            globeInstanceRef.current.bumpImageUrl(highTopo.url);
+          }
+        });
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setCacheSource('fallback');
+          setIsTexturesReady(true);
+        }
+      });
 
     const resizeObserver = new ResizeObserver((entries) => {
       for (const entry of entries) {
@@ -230,6 +272,7 @@ export const GlobeGameView: React.FC<GlobeGameViewProps> = ({
     resizeObserver.observe(globeContainerRef.current);
 
     return () => {
+      cancelled = true;
       resizeObserver.disconnect();
       if (globeContainerRef.current) {
         globeContainerRef.current.replaceChildren();
@@ -625,6 +668,32 @@ export const GlobeGameView: React.FC<GlobeGameViewProps> = ({
       {/* 3D Globe Stage Canvas */}
       <div className="globe-stage">
         <div ref={globeContainerRef} className="globe-canvas-wrapper" />
+
+        {!isFullyReady && (
+          <div className="globe-loading-overlay" role="status" aria-live="polite">
+            <div className="globe-loading-card">
+              <div className="globe-loading-spinner" aria-hidden="true" />
+              <div className="globe-loading-title">Preparing 3D Atlas Globe</div>
+              <div className="globe-loading-stage">{loadingStage}</div>
+              <div className="globe-loading-track">
+                <div
+                  className="globe-loading-fill"
+                  style={{ transform: `scaleX(${Math.min(1, loadingPercent / 100)})` }}
+                />
+              </div>
+              <div className="globe-loading-meta">
+                <span>{loadingPercent}%</span>
+                <span className="globe-loading-badge">
+                  {cacheSource === 'cache'
+                    ? 'Loaded from local cache'
+                    : cacheSource === 'network'
+                    ? 'Saved locally for faster loads'
+                    : 'Timer starts when ready'}
+                </span>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Floating Top HUD: Explore Mode vs Gameplay */}
         {isExploreMode ? (

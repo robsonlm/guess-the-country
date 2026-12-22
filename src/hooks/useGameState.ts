@@ -109,19 +109,29 @@ export function useGameState(isExternalModalOpen: boolean = false, isAdmin: bool
 
   // Timer state (10s per flag in 'timed' mode, untimed in 'relaxed')
   const [timeLeft, setTimeLeft] = useState<number>(settings.timerMode === 'timed' ? 10 : 0);
+  const [isGlobeSceneReady, setIsGlobeSceneReady] = useState<boolean>(false);
   const timerIntervalRef = useRef<any>(null);
   const consecutiveTimeoutsRef = useRef<number>(0);
 
-  // Active gameplay elapsed time ticker (only runs when game has started, preloading is finished, and no modal is open)
+  const isWaitingForGlobe = settings.gameMode === 'globe' && !isGlobeSceneReady;
+
+  // Reset globe readiness whenever leaving globe mode or stopping the game
   useEffect(() => {
-    if (!isGameStarted || isPreloading || isLoading || isPaused || isGameComplete || isModalActive || !currentRound) return;
+    if (!isGameStarted || settings.gameMode !== 'globe') {
+      setIsGlobeSceneReady(false);
+    }
+  }, [isGameStarted, settings.gameMode]);
+
+  // Active gameplay elapsed time ticker (only runs when game has started, preloading and globe loading are finished, and no modal is open)
+  useEffect(() => {
+    if (!isGameStarted || isPreloading || isWaitingForGlobe || isLoading || isPaused || isGameComplete || isModalActive || !currentRound) return;
 
     const interval = setInterval(() => {
       setGameElapsedSeconds((prev) => prev + 1);
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [isGameStarted, isPreloading, isLoading, isPaused, isGameComplete, isModalActive, currentRound]);
+  }, [isGameStarted, isPreloading, isWaitingForGlobe, isLoading, isPaused, isGameComplete, isModalActive, currentRound]);
 
   // Stable references
   const lastTargetAlphaRef = useRef<string>('');
@@ -910,9 +920,9 @@ export function useGameState(isExternalModalOpen: boolean = false, isAdmin: bool
     }, 700);
   }, [currentRound, isPaused, isModalActive, playWrong, generateRound]);
 
-  // Timer countdown hook (10s per flag in 'timed' mode, strictly pauses during preloading and modals)
+  // Timer countdown hook (10s per flag in 'timed' mode, strictly pauses during preloading, globe loading, and modals)
   useEffect(() => {
-    if (!isGameStarted || isPreloading || settings.timerMode === 'relaxed' || isGameComplete || isLoading || isPaused || isModalActive) {
+    if (!isGameStarted || isPreloading || isWaitingForGlobe || settings.timerMode === 'relaxed' || isGameComplete || isLoading || isPaused || isModalActive) {
       clearInterval(timerIntervalRef.current);
       return;
     }
@@ -931,7 +941,7 @@ export function useGameState(isExternalModalOpen: boolean = false, isAdmin: bool
     }, 1000);
 
     return () => clearInterval(timerIntervalRef.current);
-  }, [isGameStarted, isPreloading, settings.timerMode, isGameComplete, isLoading, isPaused, isModalActive, currentRound, handleTimeout]);
+  }, [isGameStarted, isPreloading, isWaitingForGlobe, settings.timerMode, isGameComplete, isLoading, isPaused, isModalActive, currentRound, handleTimeout]);
 
   // Initial load strictly once
   useEffect(() => {
@@ -1171,6 +1181,8 @@ export function useGameState(isExternalModalOpen: boolean = false, isAdmin: bool
     isPaused,
     isLoading,
     isPreloading,
+    isGlobeSceneReady,
+    setIsGlobeSceneReady,
     preloadProgress,
     preloadStage,
     isResolving,
